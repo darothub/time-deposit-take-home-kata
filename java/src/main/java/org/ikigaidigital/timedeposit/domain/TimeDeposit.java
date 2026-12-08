@@ -1,4 +1,4 @@
-package org.ikigaidigital;
+package org.ikigaidigital.timedeposit.domain;
 
 import java.time.LocalDate;
 
