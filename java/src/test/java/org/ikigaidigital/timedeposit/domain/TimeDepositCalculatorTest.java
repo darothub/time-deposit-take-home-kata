@@ -1,4 +1,4 @@
-package org.ikigaidigital;
+package org.ikigaidigital.timedeposit.domain;
 
 import org.junit.jupiter.api.Test;
 
