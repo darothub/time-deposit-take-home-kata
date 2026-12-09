@@ -9,6 +9,9 @@ import java.util.Map;
 public interface TimeDepositRepository {
     List<TimeDeposit> findAll();
 
+    /** Reads every deposit under a write lock held until the surrounding transaction ends. */
+    List<TimeDeposit> findAllForUpdate();
+
     Map<Integer, List<Withdrawal>> findWithdrawalsByDepositId();
 
     void saveAll(List<TimeDeposit> deposits);
