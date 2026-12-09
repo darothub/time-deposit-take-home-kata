@@ -1,6 +1,7 @@
 package org.ikigaidigital.timedeposit.domain;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 
 public class TimeDeposit {
     private int id;
@@ -38,6 +39,19 @@ public class TimeDeposit {
 
     public LocalDate getLastInterestAppliedDate() {
         return lastInterestAppliedDate;
+    }
+
+    public boolean canApplyInterest(LocalDate asOfDate) {
+        if (lastInterestAppliedDate == null) {
+            return true;
+        }
+        return YearMonth.from(lastInterestAppliedDate)
+                .isBefore(YearMonth.from(asOfDate));
+    }
+
+    /** True when interest was credited on exactly this date, i.e. the calculator stamped the deposit. */
+    public boolean wasCreditedOn(LocalDate asOfDate) {
+        return asOfDate.equals(lastInterestAppliedDate);
     }
 
     public void setBalance(Double balance) {

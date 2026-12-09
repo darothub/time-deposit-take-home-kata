@@ -26,10 +26,28 @@ public class TimeDepositService {
                 .map(d -> new TimeDepositView(d, withdrawals.getOrDefault(d.getId(), List.of())))
                 .toList();
     }
+
+    /**
+     * Credits one month of interest to every deposit not yet credited for that month.
+     * The returned count is the number of deposits whose interest period was consumed, meaning the
+     * calculator stamped them with {@code asOfDate}. That is not the same as "balance changed": a
+     * tiny balance can earn interest that rounds to 0.00, which still consumes the month.
+     *
+     * @throws FutureAsOfDateException if {@code asOfDate} is later than today
+     */
     @Transactional
-    public void updateBalances(LocalDate asOfDate) {
-        List<TimeDeposit> deposits = repository.findAll();
-        calculator.updateBalance(deposits, asOfDate);
-        repository.saveAll(deposits);
+    public int updateBalances(LocalDate asOfDate) {
+        if (asOfDate.isAfter(LocalDate.now())) {
+            throw new FutureAsOfDateException("asOfDate must not be in the future");
+        }
+        List<TimeDeposit> due = repository.findAllForUpdate().stream()
+                .filter(d -> d.canApplyInterest(asOfDate))
+                .toList();
+        calculator.updateBalance(due, asOfDate);
+        List<TimeDeposit> credited = due.stream()
+                .filter(d -> d.wasCreditedOn(asOfDate))
+                .toList();
+        repository.saveAll(credited);
+        return credited.size();
     }
 }
